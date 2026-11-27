@@ -658,6 +658,25 @@ Window_TacticsCommandBase.prototype.initialize = function () {
     this._actor = null;
     this._state = Window_TacticsCommandBase.STATE_EXTENDED;
     this._imagesReady = false;
+    this.loadIcons();
+};
+Window_TacticsCommandBase.prototype.loadIcons = function () {
+    this.icons().forEach((icon) => {
+        ImageManager.reserveSystem(icon, 0, this.imageCacheRid());
+        ImageManager.reserveSystem(icon + '_selected', 0, this.imageCacheRid());
+    });
+    const readyCheck = resolve => {
+        if (ImageManager.isReady()) {
+            resolve();
+        }
+        else {
+            setTimeout(() => readyCheck(resolve), 100);
+        }
+    };
+    new Promise(readyCheck).then(() => {
+        this._imagesReady = true;
+        this.refresh();
+    });
 };
 Window_TacticsCommandBase.prototype.setActor = function (actor) {
     this._actor = actor;
@@ -749,10 +768,6 @@ Window_TacticsCommandBase.prototype.extend = function () {
 //         this.addCommand(event.name(), 'event');
 //     }, this);
 // };
-Window_TacticsCommandBase.prototype.close = function () {
-    ImageManager.releaseReservation(this.imageCacheRid());
-    Window_ActorCommand.prototype.close.call(this);
-};
 Window_TacticsCommandBase.prototype.horizontalBorderPadding = () => Window_TacticsCommandBase.BG_PADDING;
 Window_TacticsCommandBase.prototype.verticalBorderPadding = () => Window_TacticsCommandBase.BG_PADDING;
 Window_TacticsCommandBase.prototype.updateCursor = function () {
@@ -776,6 +791,9 @@ Window_TacticsCommandBase.prototype.extendedWidth = function () {
 };
 Window_TacticsCommandBase.prototype.imageCacheRid = function () {
     return '';
+};
+Window_TacticsCommandBase.prototype.icons = function () {
+    return [];
 };
 // #endregion =========================== Window_TacticsCommandBase ============================== //
 // ============================== //
@@ -4840,30 +4858,11 @@ Window_TacticsActionCommand.X_POS = 458;
 Window_TacticsActionCommand.Y_POS = 467;
 Window_TacticsActionCommand.EXTENDED_WIDTH = 220;
 Window_TacticsActionCommand.TEXT_MAX_WIDTH = 150;
+Window_TacticsActionCommand.ICON_NAMES = ['icon_battleCommand_attack', 'icon_battleCommand_spell', 'icon_battleCommand_channelling'];
 Window_TacticsActionCommand.prototype = Object.create(Window_TacticsCommandBase.prototype);
 Window_TacticsActionCommand.prototype.constructor = Window_TacticsActionCommand;
 Window_TacticsActionCommand.prototype.initialize = function () {
     Window_TacticsCommandBase.prototype.initialize.call(this);
-    this._iconOrder = ['icon_battleCommand_attack', 'icon_battleCommand_spell', 'icon_battleCommand_channelling'];
-    this.loadIcons();
-};
-Window_TacticsActionCommand.prototype.loadIcons = function () {
-    ImageManager.reserveSystem('icon_battleCommand_attack', 0, Window_TacticsActionCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_spell', 0, Window_TacticsActionCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_channelling', 0, Window_TacticsActionCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_attack_selected', 0, Window_TacticsActionCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_spell_selected', 0, Window_TacticsActionCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_channelling_selected', 0, Window_TacticsActionCommand.IMAGE_CACHE_RID);
-    const readyCheck = resolve => {
-        if (ImageManager.isReady())
-            resolve();
-        else
-            setTimeout(() => readyCheck(resolve), 100);
-    };
-    new Promise(readyCheck).then(() => {
-        this._imagesReady = true;
-        this.refresh();
-    });
 };
 Window_TacticsActionCommand.prototype.makeCommandList = function () {
     if (this._actor) {
@@ -5132,31 +5131,11 @@ Window_TacticsMomentumCommand.Y_POS = 467;
 Window_TacticsMomentumCommand.EXTENDED_WIDTH = 220;
 Window_TacticsMomentumCommand.TEXT_MAX_WIDTH = 150;
 // TODO dedicated momentum icons: existing icons are used as placeholders
-Window_TacticsMomentumCommand.ICONS = ['icon_battleCommand_action', 'icon_battleCommand_move', 'icon_battleCommand_attack'];
+Window_TacticsMomentumCommand.ICON_NAMES = ['icon_battleCommand_action', 'icon_battleCommand_move', 'icon_battleCommand_attack'];
 Window_TacticsMomentumCommand.prototype = Object.create(Window_TacticsCommandBase.prototype);
 Window_TacticsMomentumCommand.prototype.constructor = Window_TacticsMomentumCommand;
 Window_TacticsMomentumCommand.prototype.initialize = function () {
     Window_TacticsCommandBase.prototype.initialize.call(this);
-    this._iconOrder = Window_TacticsMomentumCommand.ICONS;
-    this.loadIcons();
-};
-Window_TacticsMomentumCommand.prototype.loadIcons = function () {
-    Window_TacticsMomentumCommand.ICONS.forEach((icon) => {
-        ImageManager.reserveSystem(icon, 0, Window_TacticsMomentumCommand.IMAGE_CACHE_RID);
-        ImageManager.reserveSystem(icon + '_selected', 0, Window_TacticsMomentumCommand.IMAGE_CACHE_RID);
-    });
-    const readyCheck = resolve => {
-        if (ImageManager.isReady()) {
-            resolve();
-        }
-        else {
-            setTimeout(() => readyCheck(resolve), 100);
-        }
-    };
-    new Promise(readyCheck).then(() => {
-        this._imagesReady = true;
-        this.refresh();
-    });
 };
 Window_TacticsMomentumCommand.prototype.makeCommandList = function () {
     if (this._actor) {
@@ -5190,15 +5169,18 @@ Window_TacticsMomentumCommand.prototype.imageCacheRid = function () {
 function Window_TacticsMoveCommand() {
     this.initialize.apply(this, arguments);
 }
-Window_TacticsMoveCommand.prototype = Object.create(Window_ActorCommand.prototype);
+Window_TacticsMoveCommand.IMAGE_CACHE_RID = 'battleMoveCommand';
+Window_TacticsMoveCommand.X_POS = 458;
+Window_TacticsMoveCommand.Y_POS = 467;
+Window_TacticsMoveCommand.EXTENDED_WIDTH = 220;
+Window_TacticsMoveCommand.TEXT_MAX_WIDTH = 150;
+Window_TacticsMoveCommand.ICON_NAMES = ['icon_battleCommand_move', 'icon_battleCommand_run', 'icon_battleCommand_charge', 'icon_battleCommand_switchWeapons'];
+Window_TacticsMoveCommand.prototype = Object.create(Window_TacticsCommandBase.prototype);
 Window_TacticsMoveCommand.prototype.constructor = Window_TacticsMoveCommand;
 // Move option previewed on the map for each command (see BattleManager.previewMoveOption)
 Window_TacticsMoveCommand.PREVIEWED_OPTIONS = [1 /* BattleOption.WALK */, 2 /* BattleOption.RUN */, 3 /* BattleOption.CHARGE */, 5 /* BattleOption.SWITCH_WEAPONS */];
 Window_TacticsMoveCommand.prototype.initialize = function () {
-    Window_Command.prototype.initialize.call(this, 240, Graphics.boxHeight - this.windowHeight());
-    this.openness = 0;
-    this.deactivate();
-    this._actor = null;
+    Window_TacticsCommandBase.prototype.initialize.call(this);
 };
 Window_TacticsMoveCommand.prototype.setActor = function (actor) {
     this._actor = actor;
@@ -5207,6 +5189,7 @@ Window_TacticsMoveCommand.prototype.setActor = function (actor) {
     this.activate();
     this.open();
 };
+// TODO remove actor ?
 Window_TacticsMoveCommand.prototype.makeCommandList = function () {
     if (this._actor) {
         this.addWalkCommand();
@@ -5233,6 +5216,24 @@ Window_TacticsMoveCommand.prototype.select = function (index) {
     if (option !== undefined) {
         BattleManager.previewMoveOption(option);
     }
+};
+Window_TacticsMoveCommand.prototype.xPos = function () {
+    return Window_TacticsMoveCommand.X_POS;
+};
+Window_TacticsMoveCommand.prototype.yPos = function () {
+    return Window_TacticsMoveCommand.Y_POS;
+};
+Window_TacticsMoveCommand.prototype.textMaxWidth = function () {
+    return Window_TacticsMoveCommand.TEXT_MAX_WIDTH;
+};
+Window_TacticsMoveCommand.prototype.extendedWidth = function () {
+    return Window_TacticsMoveCommand.EXTENDED_WIDTH;
+};
+Window_TacticsMoveCommand.prototype.imageCacheRid = function () {
+    return Window_TacticsMoveCommand.IMAGE_CACHE_RID;
+};
+Window_TacticsMoveCommand.prototype.icons = function () {
+    return Window_TacticsMoveCommand.ICON_NAMES;
 };
 // #endregion =========================== Window_TacticsMoveCommand ============================== //
 // ============================== //

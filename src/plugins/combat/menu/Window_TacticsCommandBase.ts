@@ -36,6 +36,25 @@ Window_TacticsCommandBase.prototype.initialize = function() {
     this._state = Window_TacticsCommandBase.STATE_EXTENDED;
 
     this._imagesReady = false;
+    this.loadIcons();
+};
+
+Window_TacticsCommandBase.prototype.loadIcons = function() {
+    this.icons().forEach((icon: string) => {
+        ImageManager.reserveSystem(icon, 0, this.imageCacheRid());
+        ImageManager.reserveSystem(icon + '_selected', 0, this.imageCacheRid());
+    });
+    const readyCheck = resolve => {
+        if (ImageManager.isReady()) {
+            resolve();
+        } else {
+            setTimeout(() => readyCheck(resolve), 100);
+        }
+    };
+    new Promise(readyCheck).then(() => {
+        this._imagesReady = true;
+        this.refresh();
+    });
 };
 
 Window_TacticsCommandBase.prototype.setActor = function(actor) {
@@ -149,11 +168,6 @@ Window_TacticsCommandBase.prototype.extend = function() {
 //     }, this);
 // };
 
-Window_TacticsCommandBase.prototype.close = function() {
-    ImageManager.releaseReservation(this.imageCacheRid());
-    Window_ActorCommand.prototype.close.call(this);
-};
-
 Window_TacticsCommandBase.prototype.horizontalBorderPadding = () => Window_TacticsCommandBase.BG_PADDING;
 Window_TacticsCommandBase.prototype.verticalBorderPadding = () => Window_TacticsCommandBase.BG_PADDING;
 
@@ -180,4 +194,7 @@ Window_TacticsCommandBase.prototype.extendedWidth = function() {
 };
 Window_TacticsCommandBase.prototype.imageCacheRid = function() {
     return '';
+};
+Window_TacticsCommandBase.prototype.icons = function() {
+    return [];
 };

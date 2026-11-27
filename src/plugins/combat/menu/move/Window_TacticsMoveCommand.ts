@@ -1,6 +1,7 @@
 // $PluginCompiler TEW_Combat.js
 
 import { BattleOption } from "../../../_types/enum";
+import Window_TacticsCommandBase from "../Window_TacticsCommandBase";
 
 // $StartCompilation
 
@@ -13,17 +14,21 @@ function Window_TacticsMoveCommand() {
     this.initialize.apply(this, arguments);
 }
 
-export default Window_TacticsMoveCommand.prototype = Object.create(Window_ActorCommand.prototype);
+Window_TacticsMoveCommand.IMAGE_CACHE_RID = 'battleMoveCommand';
+Window_TacticsMoveCommand.X_POS = 458;
+Window_TacticsMoveCommand.Y_POS = 467;
+Window_TacticsMoveCommand.EXTENDED_WIDTH = 220;
+Window_TacticsMoveCommand.TEXT_MAX_WIDTH = 150;
+Window_TacticsMoveCommand.ICON_NAMES = ['icon_battleCommand_move', 'icon_battleCommand_run', 'icon_battleCommand_charge', 'icon_battleCommand_switchWeapons'];
+
+export default Window_TacticsMoveCommand.prototype = Object.create(Window_TacticsCommandBase.prototype);
 Window_TacticsMoveCommand.prototype.constructor = Window_TacticsMoveCommand;
 
 // Move option previewed on the map for each command (see BattleManager.previewMoveOption)
 Window_TacticsMoveCommand.PREVIEWED_OPTIONS = [BattleOption.WALK, BattleOption.RUN, BattleOption.CHARGE, BattleOption.SWITCH_WEAPONS];
 
 Window_TacticsMoveCommand.prototype.initialize = function() {
-    Window_Command.prototype.initialize.call(this, 240, Graphics.boxHeight - this.windowHeight());
-    this.openness = 0;
-    this.deactivate();
-    this._actor = null;
+    Window_TacticsCommandBase.prototype.initialize.call(this);
 };
 
 Window_TacticsMoveCommand.prototype.setActor = function(actor) {
@@ -34,6 +39,7 @@ Window_TacticsMoveCommand.prototype.setActor = function(actor) {
     this.open();
 };
 
+// TODO remove actor ?
 Window_TacticsMoveCommand.prototype.makeCommandList = function() {
     if (this._actor) {
         this.addWalkCommand();
@@ -65,4 +71,23 @@ Window_TacticsMoveCommand.prototype.select = function(index: number) {
     if (option !== undefined) {
         BattleManager.previewMoveOption(option);
     }
+};
+
+Window_TacticsMoveCommand.prototype.xPos = function() {
+    return Window_TacticsMoveCommand.X_POS;
+};
+Window_TacticsMoveCommand.prototype.yPos = function() {
+    return Window_TacticsMoveCommand.Y_POS;
+};
+Window_TacticsMoveCommand.prototype.textMaxWidth = function() {
+    return Window_TacticsMoveCommand.TEXT_MAX_WIDTH;
+};
+Window_TacticsMoveCommand.prototype.extendedWidth = function() {
+    return Window_TacticsMoveCommand.EXTENDED_WIDTH;
+};
+Window_TacticsMoveCommand.prototype.imageCacheRid = function() {
+    return Window_TacticsMoveCommand.IMAGE_CACHE_RID;
+};
+Window_TacticsMoveCommand.prototype.icons = function() {
+    return Window_TacticsMoveCommand.ICON_NAMES;
 };
