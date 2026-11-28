@@ -25,24 +25,7 @@ Window_TacticsLastUsedCommand.prototype.constructor = Window_TacticsLastUsedComm
 Window_TacticsLastUsedCommand.prototype.initialize = function() {
     Window_TacticsCommandBase.prototype.initialize.call(this);
 
-    this.loadIcons();
-};
-
-Window_TacticsLastUsedCommand.prototype.loadIcons = function() { // GIGA TODO reserve all images at battle start?
-    ImageManager.reserveSystem('icon_battleCommand_attack', 0, Window_TacticsLastUsedCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_spell', 0, Window_TacticsLastUsedCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_channelling', 0, Window_TacticsLastUsedCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_attack_selected', 0, Window_TacticsLastUsedCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_spell_selected', 0, Window_TacticsLastUsedCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_channelling_selected', 0, Window_TacticsLastUsedCommand.IMAGE_CACHE_RID);
-    const readyCheck = resolve => {
-        if (ImageManager.isReady()) resolve();
-        else setTimeout(() => readyCheck(resolve), 100);
-    };
-    new Promise(readyCheck).then(() => {
-        this._imagesReady = true;
-        this.refresh();
-    });
+    this._iconOrder = [];
 };
 
 Window_TacticsLastUsedCommand.prototype.makeCommandList = function() {
@@ -78,4 +61,7 @@ Window_TacticsLastUsedCommand.prototype.extendedWidth = function() {
 };
 Window_TacticsLastUsedCommand.prototype.imageCacheRid = function() {
     return Window_TacticsLastUsedCommand.IMAGE_CACHE_RID;
+};
+Window_TacticsLastUsedCommand.prototype.icons = function() {
+    return this._iconOrder;
 };

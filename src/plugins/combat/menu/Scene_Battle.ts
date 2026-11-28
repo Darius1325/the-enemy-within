@@ -15,6 +15,7 @@ import Window_TacticsSpellList from "./spell/Window_TacticsSpellList";
 import Window_TacticsSpellDetails from "./spell/Window_TacticsSpellDetails";
 import Window_TacticsMomentumCommand from "./momentum/Window_TacticsMomentumCommand";
 import { MomentumAction } from "../game/BattleManager_Momentum";
+import Window_BattleMessage from "./Window_BattleMessage";
 
 // $StartCompilation
 
@@ -44,12 +45,11 @@ Scene_Battle.prototype.createDisplayObjects = function() {
     this.createWindowLayer();
     this.createBackground();
     this.createAllWindows();
-    BattleManager.setLogWindow(this._logWindow);
+    BattleManager.setMessageWindow(this._messageWindow);
     BattleManager.setCommandWindow(this._tacticsCommandWindow);
     BattleManager.setActorWindow(this._actorWindow);
     BattleManager.setEnemyWindow(this._enemyWindow);
     BattleManager.setSpriteset(this._spriteset);
-    this._logWindow.setSpriteset(this._spriteset);
 };
 
 Scene_Battle.prototype.createSpriteset = function() {
@@ -91,8 +91,8 @@ Scene_Battle.prototype.createAllWindows = function() {
 };
 
 Scene_Battle.prototype.createLogWindow = function() {
-    this._logWindow = new Window_BattleLog();
-    this.addWindow(this._logWindow);
+    // this._logWindow = new Window_BattleLog();
+    // this.addWindow(this._logWindow);
 };
 
 Scene_Battle.prototype.createUnitWindow = function() {
@@ -124,11 +124,8 @@ Scene_Battle.prototype.createActorCommandWindow = function() {
 };
 
 Scene_Battle.prototype.createMessageWindow = function() {
-    this._messageWindow = new Window_Message();
+    this._messageWindow = new Window_BattleMessage();
     this.addWindow(this._messageWindow);
-    this._messageWindow.subWindows().forEach(function(window) {
-        this.addWindow(window);
-    }, this);
 };
 
 Scene_Battle.prototype.createMoveCommandWindow = function() {

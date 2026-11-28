@@ -5,6 +5,7 @@ import Window_TacticsActionCommand from "./action/Window_TacticsActionCommand";
 import Window_TacticsMoveCommand from "./move/Window_TacticsMoveCommand";
 import Window_TacticsSpellDetails from "./spell/Window_TacticsSpellDetails";
 import Window_TacticsSpellList from "./spell/Window_TacticsSpellList";
+import Window_BattleMessage from "./Window_BattleMessage";
 import Window_TacticsCommand from "./Window_TacticsCommand";
 import Window_TurnOrder from "./Window_TurnOrder";
 
@@ -38,4 +39,14 @@ Window_TacticsSpellList.prototype.windowWidth = function() {
 };
 Window_TacticsSpellDetails.prototype.windowWidth = function() {
     return 340; // 4 * line height + 2 * text padding + 2 * bg padding
+};
+
+Window_BattleMessage.prototype.backgroundImageName = function() {
+    return 'bg_battleMessage';
+};
+Window_BattleMessage.prototype.windowWidth = function() {
+    return 640;
+};
+Window_BattleMessage.prototype.windowHeight = function() {
+    return 170;
 };

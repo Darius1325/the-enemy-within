@@ -65,7 +65,7 @@ BattleManager.updateStartPhase = function() {
 BattleManager.startNewTurn = function() {
     this._currentTurnOrder = JSON.parse(JSON.stringify(this._turnOrder)); // deep copy to pop battlers one by one
     $gameSelector.setTransparent(true);
-    this._logWindow.startTurn();
+    // this._logWindow.startTurn();
     $gameSelector.updateSelect();
     this._battlePhase = BattlePhase.Start;
 };
@@ -111,9 +111,9 @@ BattleManager.endAction = function() {
     $gameSelector.updateSelect();
     $gameMap.clearTiles();
     this._subject.onAllActionsEnd();
-    this._logWindow.displayAutoAffectedStatus(this._subject);
-    this._logWindow.displayCurrentState(this._subject);
-    this._logWindow.displayRegeneration(this._subject);
+    // this._logWindow.displayAutoAffectedStatus(this._subject);
+    // this._logWindow.displayCurrentState(this._subject);
+    // this._logWindow.displayRegeneration(this._subject);
     this._battlePhase = BattlePhase.Close;
 };
 

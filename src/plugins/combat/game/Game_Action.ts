@@ -726,6 +726,8 @@ Game_Action.prototype.resolveWeaponAttack = function(isMelee: boolean) {
     if (defenderFumble) {
         this.applyFumble(target);
     }
+
+    BattleManager.displayMessage(attacker.name() + ' attacked ' + target.name() + ' for an extremely long amount of text because I want to test auto wrapping');
 };
 
 // ----------------------
@@ -790,9 +792,7 @@ Game_Action.applyMiscast = function(caster: CompleteBattler, major: boolean, rol
  * (Wounds lost this way trigger no further Critical Wound)
  */
 Game_Action.applyCritical = function(battler: CompleteBattler, critical: Critical, message: string) {
-    console.log(`Critical: ${battler.name()} suffers ${critical.name}`
-        + (critical.implemented ? '' : ' (not implemented yet, placeholder effect applied)'));
-    $gameMessage.add(message.format(battler.name(), critical.name));
+    BattleManager.displayMessage(message.format(battler.name(), critical.name));
     critical.handler(battler);
     if (critical.wounds > 0 && battler.isAlive()) {
         battler.gainHp(-critical.wounds);
@@ -824,9 +824,9 @@ Game_Action.prototype.applyMomentumTransfer = function() {
     );
     if (testResult.success) {
         ally.gainMomentum();
-        $gameMessage.add(TEW.COMBAT.SYSTEM.momentumTransferSuccess.format(subject.name(), ally.name()));
+        BattleManager.displayMessage(TEW.COMBAT.SYSTEM.momentumTransferSuccess.format(subject.name(), ally.name()));
     } else {
-        $gameMessage.add(TEW.COMBAT.SYSTEM.momentumTransferFailure.format(subject.name(), ally.name()));
+        BattleManager.displayMessage(TEW.COMBAT.SYSTEM.momentumTransferFailure.format(subject.name(), ally.name()));
     }
 };
 

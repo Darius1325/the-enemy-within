@@ -52,8 +52,7 @@ Window_Base.prototype.drawWrappedText = function(text: string, x: number, y: num
     const words = text.split(" ");
 
     this.drawWrappedTextWordByWord(words, x, y, maxWidth);
-}
-
+};
 
 // Drawing a wrapped text - used to draw to description
 Window_Base.prototype.drawWrappedTextManually = function(text: string, x: number, y: number, maxHeight: number, fontSize = 28) {
@@ -231,4 +230,18 @@ Window_Base.prototype.powerUpColor = function() {
 Window_Base.prototype.resetTextColor = function() {
     this.changeTextColor(this.normalColor());
     this.contents.outlineWidth = 0;
+};
+
+// RMMV override, backgrounds are fixed size
+Window_Base.prototype.setBackgroundType = function(type) {
+};
+
+Window_Base.prototype.textColor = function(n) {
+    switch (n) {
+        case 0: return '#F0F0F0';
+        case 9: return '#2080cc';
+        case 16: return '#55119a';
+        case 28: return '#00a040';
+        default: return '#000000';
+    }
 };

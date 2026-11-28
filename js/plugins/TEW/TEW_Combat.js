@@ -376,6 +376,31 @@ TEW.COMBAT.SYSTEM.battleStartId = 1;
 const StatArray = ['MHP', 'WEAS', 'BALS', 'STRG', 'TOUG', 'INIT', 'AGIL', 'DEXT', 'INTL', 'FELW', 'WILL'];
 // #endregion =========================== import ============================== //
 // ============================== //
+// #region ============================== Window_BattleMessage ============================== //
+function Window_BattleMessage() {
+    this.initialize.apply(this, arguments);
+}
+Window_BattleMessage.Y_POS = 516;
+Window_BattleMessage.TEXT_WIDTH = 580;
+Window_BattleMessage.HORZ_BG_PADDING = 30;
+Window_BattleMessage.VERT_BG_PADDING = 20;
+Window_BattleMessage.prototype = Object.create(Window_Message.prototype);
+Window_BattleMessage.prototype.constructor = Window_BattleMessage;
+Window_BattleMessage.prototype.initialize = function () {
+    var width = this.windowWidth();
+    var height = this.windowHeight();
+    var x = (Graphics.boxWidth - width) / 2;
+    Window_Base.prototype.initialize.call(this, x, Window_BattleMessage.Y_POS, width, height);
+    this.openness = 0;
+    this.createSubWindows();
+    this.initMembers();
+};
+Window_BattleMessage.prototype.updateBackground = function () {
+};
+Window_BattleMessage.prototype.horizontalBorderPadding = () => Window_BattleMessage.HORZ_BG_PADDING;
+Window_BattleMessage.prototype.verticalBorderPadding = () => Window_BattleMessage.VERT_BG_PADDING;
+// #endregion =========================== Window_BattleMessage ============================== //
+// ============================== //
 // #region ============================== utils ============================== //
 //-----------------------------------------------------------------------------
 // Utilities
@@ -702,7 +727,7 @@ Window_TacticsCommandBase.prototype.drawAllItems = function () {
 };
 Window_TacticsCommandBase.prototype.drawItem = function (index) {
     const y = index * Window_TacticsCommandBase.LINE_HEIGHT;
-    let iconName = this._iconOrder[index];
+    let iconName = this.icons()[index];
     if (this._index === index) {
         iconName += '_selected';
     }
@@ -868,6 +893,7 @@ BattleManager.initMembers = function () {
     this._escaped = false;
     this._turnForced = false;
     this._logWindow = null;
+    this._messageWindow = null;
     this._commandWindow = null;
     this._actorWindow = null;
     this._enemyWindow = null;
@@ -977,8 +1003,7 @@ BattleManager.updateBattlersPhase = function () {
     }
 };
 BattleManager.isBusy = function () {
-    return ($gameMessage.isBusy() || this._spriteset.isBusy() ||
-        this._logWindow.isBusy() || $gameSelector.isBusy());
+    return ($gameMessage.isBusy() || this._spriteset.isBusy() || $gameSelector.isBusy());
 };
 BattleManager.updateEvent = function () {
     switch (this._phase) {
@@ -1025,13 +1050,11 @@ BattleManager.actor = function () {
 };
 // Map selector and touch input are only active while the player targets something
 BattleManager.isActive = function () {
-    if (!this._logWindow.isBusy()) {
-        switch (this._battlePhase) {
-            case BattlePhase.InputMove:
-            case BattlePhase.InputCharge:
-            case BattlePhase.Target:
-                return true;
-        }
+    switch (this._battlePhase) {
+        case BattlePhase.InputMove:
+        case BattlePhase.InputCharge:
+        case BattlePhase.Target:
+            return true;
     }
     return false;
 };
@@ -1064,6 +1087,35 @@ BattleManager.isEscaped = function () {
 };
 BattleManager.setEventCallback = function (callback) {
     this._eventCallback = callback;
+};
+BattleManager.displayMessage = function (message, color = 0) {
+    const wrappedText = this.wrapText(message, color);
+    $gameMessage.add("C[" + color + "]" + wrappedText);
+};
+BattleManager.wrapText = function (text, color = 0, maxWidth = Window_BattleMessage.TEXT_WIDTH) {
+    let currentX = 0;
+    let startANewLine = false;
+    const spaceWidth = this._messageWindow.textWidth(" ");
+    const words = text.split(" ");
+    let currentLine = "";
+    const lines = [];
+    words.forEach(word => {
+        const wordWidth = this._messageWindow.textWidth(word.replace('\n', ''));
+        // If the word is too long, drawing it on the next line
+        if (currentX + wordWidth > maxWidth || startANewLine) {
+            currentX = 0; // begining of the line
+            lines.push(currentLine.trim());
+            currentLine = "";
+        }
+        // Handling 
+
+        startANewLine = word.includes('\n');
+        // Adding the current line into the array
+        currentLine += word + " ";
+        currentX += wordWidth + spaceWidth;
+    });
+    lines.push(currentLine.trim());
+    return lines.join('\n\x1bC[' + color + ']');
 };
 // #endregion =========================== BattleManager ============================== //
 // ============================== //
@@ -1234,9 +1286,9 @@ BattleManager.checkBattleEnd = function () {
  * RMMV rewards (exp, gold, drops) are not used: TEW handles progression and loot elsewhere
  */
 BattleManager.processVictory = function () {
-    if (this._subject) {
-        this._logWindow.endAction(this._subject);
-    }
+    // if (this._subject) {
+    //     this._logWindow.endAction(this._subject);
+    // }
     this._actorWindow.close();
     this._enemyWindow.close();
     $gameSelector.setTransparent(true);
@@ -1250,9 +1302,9 @@ BattleManager.processVictory = function () {
     this.endBattle(0);
 };
 BattleManager.processDefeat = function () {
-    if (this._subject) {
-        this._logWindow.endAction(this._subject);
-    }
+    // if (this._subject) {
+    //     this._logWindow.endAction(this._subject);
+    // }
     $gameSelector.setTransparent(true);
     $gameParty.setupTactics($gamePartyTs.members());
     $gameTroop.setupTactics($gameTroopTs.members());
@@ -1318,6 +1370,9 @@ BattleManager.clear = function () {
 // Battle menu windows, map tiles display, and targetting phases: a player command starts an incomplete decision
 // (option, weapon, spell...), the targetting phase completes it with a target, then it is executed like any AI decision
 // (see BattleManager_Decisions.ts).
+BattleManager.setMessageWindow = function (messageWindow) {
+    this._messageWindow = messageWindow;
+};
 BattleManager.setCommandWindow = function (commandWindow) {
     this._commandWindow = commandWindow;
 };
@@ -1657,7 +1712,7 @@ BattleManager.updateStartPhase = function () {
 BattleManager.startNewTurn = function () {
     this._currentTurnOrder = JSON.parse(JSON.stringify(this._turnOrder)); // deep copy to pop battlers one by one
     $gameSelector.setTransparent(true);
-    this._logWindow.startTurn();
+    // this._logWindow.startTurn();
     $gameSelector.updateSelect();
     this._battlePhase = BattlePhase.Start;
 };
@@ -1700,9 +1755,9 @@ BattleManager.endAction = function () {
     $gameSelector.updateSelect();
     $gameMap.clearTiles();
     this._subject.onAllActionsEnd();
-    this._logWindow.displayAutoAffectedStatus(this._subject);
-    this._logWindow.displayCurrentState(this._subject);
-    this._logWindow.displayRegeneration(this._subject);
+    // this._logWindow.displayAutoAffectedStatus(this._subject);
+    // this._logWindow.displayCurrentState(this._subject);
+    // this._logWindow.displayRegeneration(this._subject);
     this._battlePhase = BattlePhase.Close;
 };
 BattleManager.updateClose = function () {
@@ -2372,6 +2427,7 @@ Game_Action.prototype.resolveWeaponAttack = function (isMelee) {
     if (defenderFumble) {
         this.applyFumble(target);
     }
+    BattleManager.displayMessage(attacker.name() + ' attacked ' + target.name() + ' for an extremely long amount of text because I want to test auto wrapping');
 };
 // ----------------------
 // Critical hits, fumbles and miscasts
@@ -2429,9 +2485,7 @@ Game_Action.applyMiscast = function (caster, major, rollModifier = 0) {
  * (Wounds lost this way trigger no further Critical Wound)
  */
 Game_Action.applyCritical = function (battler, critical, message) {
-    console.log(`Critical: ${battler.name()} suffers ${critical.name}`
-        + (critical.implemented ? '' : ' (not implemented yet, placeholder effect applied)'));
-    $gameMessage.add(message.format(battler.name(), critical.name));
+    BattleManager.displayMessage(message.format(battler.name(), critical.name));
     critical.handler(battler);
     if (critical.wounds > 0 && battler.isAlive()) {
         battler.gainHp(-critical.wounds);
@@ -2457,10 +2511,10 @@ Game_Action.prototype.applyMomentumTransfer = function () {
     const testResult = TEW.DICE.skillTest(subject, TEW.COMBAT.SYSTEM.momentumTransferComp, TEW.COMBAT.SYSTEM.momentumTransferModifier, !subject.isActor());
     if (testResult.success) {
         ally.gainMomentum();
-        $gameMessage.add(TEW.COMBAT.SYSTEM.momentumTransferSuccess.format(subject.name(), ally.name()));
+        BattleManager.displayMessage(TEW.COMBAT.SYSTEM.momentumTransferSuccess.format(subject.name(), ally.name()));
     }
     else {
-        $gameMessage.add(TEW.COMBAT.SYSTEM.momentumTransferFailure.format(subject.name(), ally.name()));
+        BattleManager.displayMessage(TEW.COMBAT.SYSTEM.momentumTransferFailure.format(subject.name(), ally.name()));
     }
 };
 Game_Action.prototype.updateMomentumAfterMeleeTest = function (attacker, defender, attackerWins) {
@@ -4894,6 +4948,9 @@ Window_TacticsActionCommand.prototype.extendedWidth = function () {
 Window_TacticsActionCommand.prototype.imageCacheRid = function () {
     return Window_TacticsActionCommand.IMAGE_CACHE_RID;
 };
+Window_TacticsActionCommand.prototype.icons = function () {
+    return Window_TacticsActionCommand.ICON_NAMES;
+};
 // #endregion =========================== Window_TacticsActionCommand ============================== //
 // ============================== //
 // #region ============================== HalfWindow_TacticsDetails ============================== //
@@ -5063,25 +5120,7 @@ Window_TacticsLastUsedCommand.prototype = Object.create(Window_TacticsCommandBas
 Window_TacticsLastUsedCommand.prototype.constructor = Window_TacticsLastUsedCommand;
 Window_TacticsLastUsedCommand.prototype.initialize = function () {
     Window_TacticsCommandBase.prototype.initialize.call(this);
-    this.loadIcons();
-};
-Window_TacticsLastUsedCommand.prototype.loadIcons = function () {
-    ImageManager.reserveSystem('icon_battleCommand_attack', 0, Window_TacticsLastUsedCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_spell', 0, Window_TacticsLastUsedCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_channelling', 0, Window_TacticsLastUsedCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_attack_selected', 0, Window_TacticsLastUsedCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_spell_selected', 0, Window_TacticsLastUsedCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_channelling_selected', 0, Window_TacticsLastUsedCommand.IMAGE_CACHE_RID);
-    const readyCheck = resolve => {
-        if (ImageManager.isReady())
-            resolve();
-        else
-            setTimeout(() => readyCheck(resolve), 100);
-    };
-    new Promise(readyCheck).then(() => {
-        this._imagesReady = true;
-        this.refresh();
-    });
+    this._iconOrder = [];
 };
 Window_TacticsLastUsedCommand.prototype.makeCommandList = function () {
     if (this._actor) {
@@ -5114,6 +5153,9 @@ Window_TacticsLastUsedCommand.prototype.extendedWidth = function () {
 };
 Window_TacticsLastUsedCommand.prototype.imageCacheRid = function () {
     return Window_TacticsLastUsedCommand.IMAGE_CACHE_RID;
+};
+Window_TacticsLastUsedCommand.prototype.icons = function () {
+    return this._iconOrder;
 };
 // #endregion =========================== Window_TacticsLastUsedCommand ============================== //
 // ============================== //
@@ -5158,6 +5200,9 @@ Window_TacticsMomentumCommand.prototype.extendedWidth = function () {
 };
 Window_TacticsMomentumCommand.prototype.imageCacheRid = function () {
     return Window_TacticsMomentumCommand.IMAGE_CACHE_RID;
+};
+Window_TacticsMomentumCommand.prototype.icons = function () {
+    return Window_TacticsMomentumCommand.ICON_NAMES;
 };
 // #endregion =========================== Window_TacticsMomentumCommand ============================== //
 // ============================== //
@@ -5633,33 +5678,12 @@ Window_TacticsCommand.X_POS = 368;
 Window_TacticsCommand.Y_POS = 467;
 Window_TacticsCommand.EXTENDED_WIDTH = 220;
 Window_TacticsCommand.TEXT_MAX_WIDTH = 150;
+Window_TacticsCommand.ICON_NAMES = ['icon_battleCommand_move', 'icon_battleCommand_action', 'icon_battleCommand_lastUsed', 'icon_battleCommand_wait'];
 Window_TacticsCommand.prototype = Object.create(Window_TacticsCommandBase.prototype);
 Window_TacticsCommand.prototype.constructor = Window_TacticsCommand;
 Window_TacticsCommand.prototype.initialize = function () {
     Window_TacticsCommandBase.prototype.initialize.call(this);
-    // TODO dedicated momentum icon (the "last used" icon is a placeholder)
-    this._iconOrder = ['icon_battleCommand_move', 'icon_battleCommand_action', 'icon_battleCommand_lastUsed', 'icon_battleCommand_wait'];
     this.loadIcons();
-};
-Window_TacticsCommand.prototype.loadIcons = function () {
-    ImageManager.reserveSystem('icon_battleCommand_move', 0, Window_TacticsCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_action', 0, Window_TacticsCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_lastUsed', 0, Window_TacticsCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_wait', 0, Window_TacticsCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_move_selected', 0, Window_TacticsCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_action_selected', 0, Window_TacticsCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_lastUsed_selected', 0, Window_TacticsCommand.IMAGE_CACHE_RID);
-    ImageManager.reserveSystem('icon_battleCommand_wait_selected', 0, Window_TacticsCommand.IMAGE_CACHE_RID);
-    const readyCheck = resolve => {
-        if (ImageManager.isReady())
-            resolve();
-        else
-            setTimeout(() => readyCheck(resolve), 100);
-    };
-    new Promise(readyCheck).then(() => {
-        this._imagesReady = true;
-        this.refresh();
-    });
 };
 Window_TacticsCommand.prototype.makeCommandList = function () {
     if (this._actor) {
@@ -5667,13 +5691,6 @@ Window_TacticsCommand.prototype.makeCommandList = function () {
         this.addActionCommand();
         this.addMomentumCommand();
         this.addWaitCommand();
-    }
-};
-Window_TacticsCommand.prototype.select = function (index) {
-    const changed = index >= 0 && index !== this.index();
-    Window_Selectable.prototype.select.call(this, index);
-    if (changed) {
-        this.refresh();
     }
 };
 Window_TacticsCommand.prototype.addMoveCommand = function () {
@@ -5702,6 +5719,9 @@ Window_TacticsCommand.prototype.extendedWidth = function () {
 };
 Window_TacticsCommand.prototype.imageCacheRid = function () {
     return Window_TacticsCommand.IMAGE_CACHE_RID;
+};
+Window_TacticsCommand.prototype.icons = function () {
+    return Window_TacticsCommand.ICON_NAMES;
 };
 // #endregion =========================== Window_TacticsCommand ============================== //
 // ============================== //
@@ -6610,6 +6630,15 @@ Window_TacticsSpellList.prototype.windowWidth = function () {
 Window_TacticsSpellDetails.prototype.windowWidth = function () {
     return 340; // 4 * line height + 2 * text padding + 2 * bg padding
 };
+Window_BattleMessage.prototype.backgroundImageName = function () {
+    return 'bg_battleMessage';
+};
+Window_BattleMessage.prototype.windowWidth = function () {
+    return 640;
+};
+Window_BattleMessage.prototype.windowHeight = function () {
+    return 170;
+};
 // #endregion =========================== backgrounds ============================== //
 // ============================== //
 // #region ============================== Scene_Battle ============================== //
@@ -6634,12 +6663,11 @@ Scene_Battle.prototype.createDisplayObjects = function () {
     this.createWindowLayer();
     this.createBackground();
     this.createAllWindows();
-    BattleManager.setLogWindow(this._logWindow);
+    BattleManager.setMessageWindow(this._messageWindow);
     BattleManager.setCommandWindow(this._tacticsCommandWindow);
     BattleManager.setActorWindow(this._actorWindow);
     BattleManager.setEnemyWindow(this._enemyWindow);
     BattleManager.setSpriteset(this._spriteset);
-    this._logWindow.setSpriteset(this._spriteset);
 };
 Scene_Battle.prototype.createSpriteset = function () {
     this._spriteset = new Spriteset_Tactics();
@@ -6670,8 +6698,8 @@ Scene_Battle.prototype.createAllWindows = function () {
     this.createTurnOrderWindow();
 };
 Scene_Battle.prototype.createLogWindow = function () {
-    this._logWindow = new Window_BattleLog();
-    this.addWindow(this._logWindow);
+    // this._logWindow = new Window_BattleLog();
+    // this.addWindow(this._logWindow);
 };
 Scene_Battle.prototype.createUnitWindow = function () {
     this.createActorWindow();
@@ -6698,11 +6726,8 @@ Scene_Battle.prototype.createActorCommandWindow = function () {
     this.addWindow(this._tacticsCommandWindow);
 };
 Scene_Battle.prototype.createMessageWindow = function () {
-    this._messageWindow = new Window_Message();
+    this._messageWindow = new Window_BattleMessage();
     this.addWindow(this._messageWindow);
-    this._messageWindow.subWindows().forEach(function (window) {
-        this.addWindow(window);
-    }, this);
 };
 Scene_Battle.prototype.createMoveCommandWindow = function () {
     this._moveCommandWindow = new Window_TacticsMoveCommand();

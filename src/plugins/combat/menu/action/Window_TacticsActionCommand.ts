@@ -59,3 +59,6 @@ Window_TacticsActionCommand.prototype.extendedWidth = function() {
 Window_TacticsActionCommand.prototype.imageCacheRid = function() {
     return Window_TacticsActionCommand.IMAGE_CACHE_RID;
 };
+Window_TacticsActionCommand.prototype.icons = function() {
+    return Window_TacticsActionCommand.ICON_NAMES;
+};

@@ -28,9 +28,9 @@ BattleManager.checkBattleEnd = function() {
  * RMMV rewards (exp, gold, drops) are not used: TEW handles progression and loot elsewhere
  */
 BattleManager.processVictory = function() {
-    if (this._subject) {
-        this._logWindow.endAction(this._subject);
-    }
+    // if (this._subject) {
+    //     this._logWindow.endAction(this._subject);
+    // }
     this._actorWindow.close();
     this._enemyWindow.close();
     $gameSelector.setTransparent(true);
@@ -45,9 +45,9 @@ BattleManager.processVictory = function() {
 };
 
 BattleManager.processDefeat = function() {
-    if (this._subject) {
-        this._logWindow.endAction(this._subject);
-    }
+    // if (this._subject) {
+    //     this._logWindow.endAction(this._subject);
+    // }
     $gameSelector.setTransparent(true);
     $gameParty.setupTactics($gamePartyTs.members());
     $gameTroop.setupTactics($gameTroopTs.members());

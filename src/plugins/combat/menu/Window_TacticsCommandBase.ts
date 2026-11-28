@@ -85,7 +85,7 @@ Window_TacticsCommandBase.prototype.drawAllItems = function() {
 Window_TacticsCommandBase.prototype.drawItem = function(index: number) {
     const y = index * Window_TacticsCommandBase.LINE_HEIGHT;
 
-    let iconName = this._iconOrder[index];
+    let iconName = this.icons()[index];
     if (this._index === index) {
         iconName += '_selected';
     }

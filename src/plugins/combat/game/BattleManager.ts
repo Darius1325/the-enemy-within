@@ -2,6 +2,7 @@
 
 import TEW from "../../_types/tew";
 import { BattleOption } from "../../_types/enum";
+import Window_BattleMessage from "../menu/Window_BattleMessage";
 
 // $StartCompilation
 
@@ -54,6 +55,7 @@ BattleManager.initMembers = function() {
     this._escaped = false;
     this._turnForced = false;
     this._logWindow = null;
+    this._messageWindow = null;
     this._commandWindow = null;
     this._actorWindow = null;
     this._enemyWindow = null;
@@ -170,8 +172,7 @@ BattleManager.updateBattlersPhase = function() {
 };
 
 BattleManager.isBusy = function() {
-    return ($gameMessage.isBusy() || this._spriteset.isBusy() ||
-        this._logWindow.isBusy() || $gameSelector.isBusy());
+    return ($gameMessage.isBusy() || this._spriteset.isBusy() || $gameSelector.isBusy());
 };
 
 BattleManager.updateEvent = function() {
@@ -226,13 +227,11 @@ BattleManager.actor = function() {
 
 // Map selector and touch input are only active while the player targets something
 BattleManager.isActive = function() {
-    if (!this._logWindow.isBusy()) {
-        switch (this._battlePhase) {
-            case BattlePhase.InputMove:
-            case BattlePhase.InputCharge:
-            case BattlePhase.Target:
-                return true;
-        }
+    switch (this._battlePhase) {
+        case BattlePhase.InputMove:
+        case BattlePhase.InputCharge:
+        case BattlePhase.Target:
+            return true;
     }
     return false;
 };
@@ -275,4 +274,38 @@ BattleManager.isEscaped = function() {
 
 BattleManager.setEventCallback = function(callback) {
     this._eventCallback = callback;
+};
+
+BattleManager.displayMessage = function(message, color = 0) {
+    const wrappedText = this.wrapText(message, color);
+    $gameMessage.add("\x1bC[" + color + "]" + wrappedText);
+};
+
+BattleManager.wrapText = function(text: string, color = 0, maxWidth = Window_BattleMessage.TEXT_WIDTH): string {
+    let currentX = 0;
+    let startANewLine = false;
+    const spaceWidth = this._messageWindow.textWidth(" ");
+    const words = text.split(" ");
+    let currentLine = "";
+    const lines: string[] = [];
+    
+    words.forEach(word => {
+        const wordWidth = this._messageWindow.textWidth(word.replace('\\n', ''));
+        // If the word is too long, drawing it on the next line
+        if (currentX + wordWidth > maxWidth || startANewLine) {
+            currentX = 0; // begining of the line
+            lines.push(currentLine.trim());
+            currentLine = "";
+        }
+
+        // Handling \n
+        startANewLine = word.includes('\\n');
+
+        // Adding the current line into the array
+        currentLine += word + " ";
+        currentX += wordWidth + spaceWidth;
+    });
+    lines.push(currentLine.trim());
+
+    return lines.join('\\n\\x1bC[' + color + ']');
 };

@@ -15,6 +15,10 @@ import Game_Actor from "./Game_Actor";
 // (option, weapon, spell...), the targetting phase completes it with a target, then it is executed like any AI decision
 // (see BattleManager_Decisions.ts).
 
+BattleManager.setMessageWindow = function(messageWindow) {
+    this._messageWindow = messageWindow;
+};
+
 BattleManager.setCommandWindow = function(commandWindow) {
     this._commandWindow = commandWindow;
 };
