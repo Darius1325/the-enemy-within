@@ -19,7 +19,7 @@ Window_TacticsMoveCommand.X_POS = 458;
 Window_TacticsMoveCommand.Y_POS = 467;
 Window_TacticsMoveCommand.EXTENDED_WIDTH = 220;
 Window_TacticsMoveCommand.TEXT_MAX_WIDTH = 150;
-Window_TacticsMoveCommand.ICON_NAMES = ['icon_battleCommand_move', 'icon_battleCommand_run', 'icon_battleCommand_charge', 'icon_battleCommand_switchWeapons'];
+Window_TacticsMoveCommand.ICON_NAMES = ['icon_battleCommand_walk', 'icon_battleCommand_run', 'icon_battleCommand_charge', 'icon_battleCommand_switchWeapons'];
 
 export default Window_TacticsMoveCommand.prototype = Object.create(Window_TacticsCommandBase.prototype);
 Window_TacticsMoveCommand.prototype.constructor = Window_TacticsMoveCommand;
@@ -66,7 +66,7 @@ Window_TacticsMoveCommand.prototype.addSwitchWeaponCommand = function() {
 };
 
 Window_TacticsMoveCommand.prototype.select = function(index: number) {
-    Window_ActorCommand.prototype.select.call(this, index);
+    Window_TacticsCommandBase.prototype.select.call(this, index);
     const option = Window_TacticsMoveCommand.PREVIEWED_OPTIONS[this._index];
     if (option !== undefined) {
         BattleManager.previewMoveOption(option);

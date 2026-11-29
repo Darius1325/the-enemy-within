@@ -13,15 +13,14 @@ function Window_TacticsCommandBase() {
     this.initialize.apply(this, arguments);
 }
 
-Window_TacticsCommandBase.TEXT_COLOR = "#c0c0c0";
+Window_TacticsCommandBase.TEXT_COLOR = "#b7b7b7";
 Window_TacticsCommandBase.SELECTED_TEXT_COLOR = "#f0f0f0";
-Window_TacticsCommandBase.COLLAPSED_WIDTH = 86;
+Window_TacticsCommandBase.COLLAPSED_WIDTH = 66;
 Window_TacticsCommandBase.STATE_COLLAPSED = 'collapsed';
 Window_TacticsCommandBase.STATE_EXTENDED = 'extended';
-Window_TacticsCommandBase.LINE_HEIGHT = 54;
-Window_TacticsCommandBase.ICON_SLOT_WIDTH = 54;
-Window_TacticsCommandBase.TEXT_OFFSET_FROM_ICON = 8;
-Window_TacticsCommandBase.FONT_SIZE = 32;
+Window_TacticsCommandBase.LINE_HEIGHT = 40;
+Window_TacticsCommandBase.ICON_SLOT_WIDTH = 40;
+Window_TacticsCommandBase.FONT_SIZE = 28;
 Window_TacticsCommandBase.BG_PADDING = 13;
 
 export default Window_TacticsCommandBase.prototype = Object.create(Window_ActorCommand.prototype);
@@ -35,6 +34,7 @@ Window_TacticsCommandBase.prototype.initialize = function() {
     
     this._state = Window_TacticsCommandBase.STATE_EXTENDED;
 
+    this.windowskin = ImageManager.loadSystem('battleCommandWindowSkin');
     this._imagesReady = false;
     this.loadIcons();
 };
@@ -91,7 +91,7 @@ Window_TacticsCommandBase.prototype.drawItem = function(index: number) {
     }
 
     const bitmap: Bitmap = ImageManager.loadSystem(iconName);
-    this.contents.blt(bitmap, 0, 0, bitmap.rect.width, bitmap.rect.height, 0, y);
+    this.contents.blt(bitmap, 0, 0, bitmap.rect.width, bitmap.rect.height, 2, y + 2);
 
     // Extended view
     console.log('Window_TacticsCommandBase.prototype.drawItem', this._state);
@@ -103,8 +103,7 @@ Window_TacticsCommandBase.prototype.drawItem = function(index: number) {
         this.changeTextColor(textColor);
         this.drawText(this.commandName(index),
             Window_TacticsCommandBase.LINE_HEIGHT,
-            y + Window_TacticsCommandBase.TEXT_OFFSET_FROM_ICON,
-            this.textMaxWidth()
+            y, this.textMaxWidth()
         );
     }
 };
@@ -171,8 +170,13 @@ Window_TacticsCommandBase.prototype.extend = function() {
 Window_TacticsCommandBase.prototype.horizontalBorderPadding = () => Window_TacticsCommandBase.BG_PADDING;
 Window_TacticsCommandBase.prototype.verticalBorderPadding = () => Window_TacticsCommandBase.BG_PADDING;
 
-Window_TacticsCommandBase.prototype.updateCursor = function() {
-    this.setCursorRect(0, 0, 0, 0);
+// Disable cursor graphics
+// Window_TacticsCommandBase.prototype.updateCursor = function() {
+//     this.setCursorRect(0, 0, 0, 0);
+// };
+
+// Disable cursor blinking
+Window_TacticsCommandBase.prototype._updateCursor = function() {
 };
 
 Window_TacticsCommandBase.prototype.close = function() {

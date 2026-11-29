@@ -10,19 +10,22 @@ import Window_TacticsCommand from "./Window_TacticsCommand";
 import Window_TurnOrder from "./Window_TurnOrder";
 
 // $StartCompilation
+Window_TacticsCommand.prototype.windowWidth = function() {
+    return 220;
+};
 Window_TacticsCommand.prototype.windowHeight = function() {
     return 244;
 };
 
 Window_TacticsActionCommand.prototype.windowWidth = function() {
-    return 200; // 4 * line height + 2 * text padding + 2 * bg padding
+    return 235;
 };
 Window_TacticsActionCommand.prototype.windowHeight = function() {
     return 240; // 4 * line height + 2 * text padding + 2 * bg padding
 };
 
 Window_TacticsMoveCommand.prototype.windowWidth = function() {
-    return 200; // 4 * line height + 2 * text padding + 2 * bg padding
+    return 235;
 };
 Window_TacticsMoveCommand.prototype.windowHeight = function() {
     return 240; // 4 * line height + 2 * text padding + 2 * bg padding

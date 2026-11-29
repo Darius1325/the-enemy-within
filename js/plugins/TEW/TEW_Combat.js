@@ -664,15 +664,14 @@ TEW.COMBAT.getWeaponReloadLevel = (weaponData) => {
 function Window_TacticsCommandBase() {
     this.initialize.apply(this, arguments);
 }
-Window_TacticsCommandBase.TEXT_COLOR = "#c0c0c0";
+Window_TacticsCommandBase.TEXT_COLOR = "#b7b7b7";
 Window_TacticsCommandBase.SELECTED_TEXT_COLOR = "#f0f0f0";
-Window_TacticsCommandBase.COLLAPSED_WIDTH = 86;
+Window_TacticsCommandBase.COLLAPSED_WIDTH = 66;
 Window_TacticsCommandBase.STATE_COLLAPSED = 'collapsed';
 Window_TacticsCommandBase.STATE_EXTENDED = 'extended';
-Window_TacticsCommandBase.LINE_HEIGHT = 54;
-Window_TacticsCommandBase.ICON_SLOT_WIDTH = 54;
-Window_TacticsCommandBase.TEXT_OFFSET_FROM_ICON = 8;
-Window_TacticsCommandBase.FONT_SIZE = 32;
+Window_TacticsCommandBase.LINE_HEIGHT = 40;
+Window_TacticsCommandBase.ICON_SLOT_WIDTH = 40;
+Window_TacticsCommandBase.FONT_SIZE = 28;
 Window_TacticsCommandBase.BG_PADDING = 13;
 Window_TacticsCommandBase.prototype = Object.create(Window_ActorCommand.prototype);
 Window_TacticsCommandBase.prototype.constructor = Window_TacticsCommandBase;
@@ -682,6 +681,7 @@ Window_TacticsCommandBase.prototype.initialize = function () {
     this.deactivate();
     this._actor = null;
     this._state = Window_TacticsCommandBase.STATE_EXTENDED;
+    this.windowskin = ImageManager.loadSystem('battleCommandWindowSkin');
     this._imagesReady = false;
     this.loadIcons();
 };
@@ -732,7 +732,7 @@ Window_TacticsCommandBase.prototype.drawItem = function (index) {
         iconName += '_selected';
     }
     const bitmap = ImageManager.loadSystem(iconName);
-    this.contents.blt(bitmap, 0, 0, bitmap.rect.width, bitmap.rect.height, 0, y);
+    this.contents.blt(bitmap, 0, 0, bitmap.rect.width, bitmap.rect.height, 2, y + 2);
     // Extended view
     console.log('Window_TacticsCommandBase.prototype.drawItem', this._state);
     if (this._state === Window_TacticsCommandBase.STATE_EXTENDED) {
@@ -741,7 +741,7 @@ Window_TacticsCommandBase.prototype.drawItem = function (index) {
             textColor = Window_TacticsCommandBase.SELECTED_TEXT_COLOR;
         }
         this.changeTextColor(textColor);
-        this.drawText(this.commandName(index), Window_TacticsCommandBase.LINE_HEIGHT, y + Window_TacticsCommandBase.TEXT_OFFSET_FROM_ICON, this.textMaxWidth());
+        this.drawText(this.commandName(index), Window_TacticsCommandBase.LINE_HEIGHT, y, this.textMaxWidth());
     }
 };
 Window_TacticsCommandBase.prototype.itemRect = function (index) {
@@ -795,8 +795,12 @@ Window_TacticsCommandBase.prototype.extend = function () {
 // };
 Window_TacticsCommandBase.prototype.horizontalBorderPadding = () => Window_TacticsCommandBase.BG_PADDING;
 Window_TacticsCommandBase.prototype.verticalBorderPadding = () => Window_TacticsCommandBase.BG_PADDING;
-Window_TacticsCommandBase.prototype.updateCursor = function () {
-    this.setCursorRect(0, 0, 0, 0);
+// Disable cursor graphics
+// Window_TacticsCommandBase.prototype.updateCursor = function() {
+//     this.setCursorRect(0, 0, 0, 0);
+// };
+// Disable cursor blinking
+Window_TacticsCommandBase.prototype._updateCursor = function () {
 };
 Window_TacticsCommandBase.prototype.close = function () {
     ImageManager.releaseReservation(this.imageCacheRid());
@@ -5219,7 +5223,7 @@ Window_TacticsMoveCommand.X_POS = 458;
 Window_TacticsMoveCommand.Y_POS = 467;
 Window_TacticsMoveCommand.EXTENDED_WIDTH = 220;
 Window_TacticsMoveCommand.TEXT_MAX_WIDTH = 150;
-Window_TacticsMoveCommand.ICON_NAMES = ['icon_battleCommand_move', 'icon_battleCommand_run', 'icon_battleCommand_charge', 'icon_battleCommand_switchWeapons'];
+Window_TacticsMoveCommand.ICON_NAMES = ['icon_battleCommand_walk', 'icon_battleCommand_run', 'icon_battleCommand_charge', 'icon_battleCommand_switchWeapons'];
 Window_TacticsMoveCommand.prototype = Object.create(Window_TacticsCommandBase.prototype);
 Window_TacticsMoveCommand.prototype.constructor = Window_TacticsMoveCommand;
 // Move option previewed on the map for each command (see BattleManager.previewMoveOption)
@@ -5256,7 +5260,7 @@ Window_TacticsMoveCommand.prototype.addSwitchWeaponCommand = function () {
     this.addCommand(TEW.COMBAT.SYSTEM.moveSwitchWeapon, TEW.COMBAT.SYSTEM.moveSwitchWeapon, BattleManager.canMove());
 };
 Window_TacticsMoveCommand.prototype.select = function (index) {
-    Window_ActorCommand.prototype.select.call(this, index);
+    Window_TacticsCommandBase.prototype.select.call(this, index);
     const option = Window_TacticsMoveCommand.PREVIEWED_OPTIONS[this._index];
     if (option !== undefined) {
         BattleManager.previewMoveOption(option);
@@ -6603,17 +6607,20 @@ Spriteset_Tactics.prototype.isEffecting = function () {
 // #endregion =========================== Spriteset_Tactics ============================== //
 // ============================== //
 // #region ============================== backgrounds ============================== //
+Window_TacticsCommand.prototype.windowWidth = function () {
+    return 220;
+};
 Window_TacticsCommand.prototype.windowHeight = function () {
     return 244;
 };
 Window_TacticsActionCommand.prototype.windowWidth = function () {
-    return 200; // 4 * line height + 2 * text padding + 2 * bg padding
+    return 235;
 };
 Window_TacticsActionCommand.prototype.windowHeight = function () {
     return 240; // 4 * line height + 2 * text padding + 2 * bg padding
 };
 Window_TacticsMoveCommand.prototype.windowWidth = function () {
-    return 200; // 4 * line height + 2 * text padding + 2 * bg padding
+    return 235;
 };
 Window_TacticsMoveCommand.prototype.windowHeight = function () {
     return 240; // 4 * line height + 2 * text padding + 2 * bg padding
